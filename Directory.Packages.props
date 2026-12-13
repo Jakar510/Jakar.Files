@@ -5,9 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
-    <PackageVersion Include="Jakar.Collections" Version="11.1.0" />
+    <PackageVersion Include="Jakar.Collections" Version="11.1.1" />
     <PackageVersion Include="Jakar.Core" Version="11.1.0" />
-    <PackageVersion Include="Jakar.Logging" Version="11.1.0" />
+    <PackageVersion Include="Jakar.Logging" Version="11.1.1" />
     <PackageVersion Include="OneOf" Version="3.0.271" />
     <PackageVersion Include="ZLinq" Version="1.6.1" />
     <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
