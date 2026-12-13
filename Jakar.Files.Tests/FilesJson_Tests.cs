@@ -69,7 +69,7 @@ public sealed class FilesJson_Tests
             LocalFile file = new(Path.Combine(directory, "prefs.json"));
             await File.WriteAllTextAsync(Path.Combine(directory, "prefs.ini"), "[General]\nTheme=Green\nEnabled=true\n\n[Server]\nHost=example\nPort=9000\n");
 
-            TestPreferences prefs = await TestPreferences.CreateAsync(file);
+            await using TestPreferences prefs = await TestPreferences.CreateAsync(file); // disposes the file watcher before the directory is deleted
             Assert.That(prefs.General.Theme,                               Is.EqualTo("Green"));
             Assert.That(prefs.General.Enabled,                             Is.True);
             Assert.That(prefs.Server.Port,                                 Is.EqualTo(9000));
