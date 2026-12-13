@@ -757,24 +757,22 @@ public partial class LocalFile( FileInfo info, Encoding? encoding = null ) : Bas
     async ValueTask<byte[]> IAsyncReadHandler.AsBytes( CancellationToken token = default )
     {
         using TelemetrySpan      telemetrySpan = TelemetrySpan.Create();
-        await using FileStream   file          = OpenRead();
-        await using MemoryStream stream        = new();
+        await using FileStream file = OpenRead();
 
-        await file.CopyToAsync(stream, token).ConfigureAwait(false);
-
-        return stream.GetBuffer();
+        // Exactly the file's bytes: MemoryStream.GetBuffer() returned its whole internal buffer, zero-padded past the end of the file.
+        byte[] bytes = GC.AllocateUninitializedArray<byte>(checked((int)file.Length));
+        await file.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
+        return bytes;
     }
 
     async ValueTask<ReadOnlyMemory<byte>> IAsyncReadHandler.AsMemory( CancellationToken token = default )
     {
         using TelemetrySpan      telemetrySpan = TelemetrySpan.Create();
-        await using FileStream   file          = OpenRead();
-        await using MemoryStream stream        = new((int)file.Length);
+        await using FileStream file = OpenRead();
 
-        await file.CopyToAsync(stream, token).ConfigureAwait(false);
-
-        ReadOnlyMemory<byte> results = stream.GetBuffer();
-        return results;
+        byte[] bytes = GC.AllocateUninitializedArray<byte>(checked((int)file.Length));
+        await file.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
+        return bytes;
     }
 
     async ValueTask<MemoryStream> IAsyncReadHandler.AsStream( CancellationToken token = default )
@@ -823,17 +821,18 @@ public partial class LocalFile( FileInfo info, Encoding? encoding = null ) : Bas
     byte[] IReadHandler.AsBytes( in TelemetrySpan parent = default )
     {
         using TelemetrySpan telemetrySpan = TelemetrySpan.Create();
-        using FileStream    file          = OpenRead();
-        using MemoryStream  stream        = new();
-        file.CopyTo(stream);
-        return stream.GetBuffer();
+        using FileStream file = OpenRead();
+
+        byte[] bytes = GC.AllocateUninitializedArray<byte>(checked((int)file.Length));
+        file.ReadExactly(bytes);
+        return bytes;
     }
 
     ReadOnlyMemory<byte> IReadHandler.AsMemory( in TelemetrySpan parent = default )
     {
         using TelemetrySpan telemetrySpan = TelemetrySpan.Create();
-        IReadHandler        handler       = this;
-        return handler.AsMemory();
+        IReadHandler handler = this;
+        return handler.AsBytes(); // was handler.AsMemory(): this same method, so it recursed until the stack overflowed
     }
     [Pure] [MustDisposeResource] Buffer<byte> IReadHandler.AsSpan( in TelemetrySpan parent = default )
     {
